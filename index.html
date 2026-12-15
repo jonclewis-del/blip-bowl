@@ -158,6 +158,7 @@ kbd{font:600 13px/1 Archivo,sans-serif;background:#f4f7ee;color:#1b3a1e;border-r
  <section><h2>Rules</h2><ul>
   <li>Four downs to gain 10 yards. Fail on 4th down and the other team takes over. The defense lines up three across right in front of you, with a linebacker and a safety behind.</li>
   <li>KICK, on any down before the snap, punts, or tries a field goal if you are inside the opponent's 45.</li>
+  <li>Punts usually go 35 to 50 yards, with the odd shank or boomer. One that reaches the end zone is a touchback (ball on the 20); otherwise the other team returns it.</li>
   <li>Touchdown 7 (with the extra point), field goal 3, safety 2.</li>
   <li>Four 15-minute quarters. The clock runs only while the ball is live.</li>
  </ul></section>
@@ -272,7 +273,7 @@ function newGame(){
  seq([F('',300),F('88888888',700),F('',300),F(scoreTxt(),900)],()=>kickoff(S.first));
 }
 function kickoff(team){
- S.off=team;S.ret=true;S.yard=2+(Math.random()*9|0);S.down=1;S.mark=S.yard+10;
+ S.off=team;S.ret=true;S.rk='ko';S.yard=2+(Math.random()*9|0);S.down=1;S.mark=S.yard+10;
  S.mode='dead';S.defs=[];S.run={r:1,c:-9};
  seq([F('HICH OFF',1000,sfx.kick),F('rEturn',800)],setupPlay);
 }
@@ -304,7 +305,8 @@ function defTick(){
 function tackle(){
  S.mode='dead';blinkRunner=true;sfx.tackle();
  const y=S.base+S.run.c,fr=[F('tAcHLE',900)];let next=setupPlay;
- if(S.ret){S.ret=false;S.yard=y<1?20:y;S.down=1;S.mark=Math.min(S.yard+10,100);fr.push(F('1St dn',900,sfx.first))}
+ if(S.ret&&y<1&&S.rk==='punt'){S.ret=false;S.sc[1-S.off]+=2;fr.push(F('SAFEtY',1200,sfx.horn),F(scoreTxt(),1400));const k=S.off;next=()=>kickoff(1-k)}
+ else if(S.ret){S.ret=false;S.yard=y<1?20:y;S.down=1;S.mark=Math.min(S.yard+10,100);fr.push(F('1St dn',900,sfx.first))}
  else if(y<=0){S.sc[1-S.off]+=2;fr.push(F('SAFEtY',1200,sfx.horn),F(scoreTxt(),1400));const k=S.off;next=()=>kickoff(1-k)}
  else if(y>=S.mark){S.yard=y;S.down=1;S.mark=Math.min(y+10,100);fr.push(F('1St dn',900,sfx.first))}
  else{S.yard=y;S.down++;
@@ -327,9 +329,13 @@ function kick(){
   else{S.off=1-k;S.yard=Math.max(20,100-S.yard);S.down=1;S.mark=S.yard+10;
    seq([F(`FG ${dist}`,1100,sfx.kick),F('nO GOOd',1100,sfx.miss),F(()=>downTxt(),1000),F(()=>spotTxt(),1000)],()=>clockCheck(setupPlay))}
  }else{
-  const d=34+(Math.random()*17|0),land=S.yard+d;
-  S.off=1-k;S.yard=land>=100?20:100-land;S.down=1;S.mark=S.yard+10;
-  seq([F(`PUnt ${d}`,1300,sfx.kick),F('CHAnGE',900),F(()=>downTxt(),1000),F(()=>spotTxt(),1000)],()=>clockCheck(setupPlay));
+  // mostly 35-50 yards, sometimes a shank or a boomer
+  const roll=Math.random(),d=roll<.08?18+(Math.random()*12|0):roll>.92?55+(Math.random()*10|0):35+((Math.random()+Math.random())*8|0);
+  const land=S.yard+d,fr=[F(`PUnt ${d}`,1300,sfx.kick)];
+  if(d<30)fr.push(F('SHAnH',900,sfx.miss));else if(d>=55)fr.push(F('bOOn',900,sfx.good));
+  S.off=1-k;S.down=1;
+  if(land>=100){S.yard=20;S.mark=30;fr.push(F('tOUCHbAC',1300),F(()=>downTxt(),1000),F(()=>spotTxt(),1000));seq(fr,()=>clockCheck(setupPlay))}
+  else{S.yard=100-land;S.ret=true;S.rk='punt';S.mark=S.yard+10;fr.push(F('rEturn',900));seq(fr,()=>clockCheck(setupPlay))}
  }
 }
 
