@@ -161,15 +161,15 @@ kbd{font:600 13px/1 Archivo,sans-serif;background:#f4f7ee;color:#1b3a1e;border-r
   <li><kbd>Space</kbd> hit · <kbd>P</kbd> pitch · <kbd>R</kbd> run (steal) · <kbd>Z</kbd> score</li>
   <li><kbd>O</kbd> moves the power switch: Off, Rookie, Pro · <kbd>M</kbd> sound on or off</li>
   <li>The lamps by the display show who is at bat. The scoreboard shows runs, inning, balls, strikes and outs.</li>
-  <li>Also try <a href="../">Blip Bowl</a>, the football game.</li>
+  <li>Also try <a href="../">Blip Bowl</a> (football) and <a href="../basketball/">Blip Hoops</a> (basketball).</li>
  </ul></section>
  <p id="ver" style="grid-column:1/-1;margin:0;opacity:.85"></p>
 </div>
 
 <script>
 {
-const VER='1.1';
-document.getElementById('ver').textContent='Blip Ball version 1.1: easier hit timing (slower Rookie pitches, a bigger sweet spot, and slightly early or late swings still make contact).';
+const VER='1.2';
+document.getElementById('ver').textContent='Blip Ball version 1.2: the winner now shows in full at the end of a game. 1.1: easier hit timing (slower Rookie pitches, a bigger sweet spot, and slightly early or late swings still make contact).';
 /* ---------- seven-segment readouts ---------- */
 const SEG={'0':'abcdef','1':'bc','2':'abdeg','3':'abcdg','4':'bcfg','5':'acdfg','6':'acdefg','7':'abc','8':'abcdefg','9':'abcdfg',
  A:'abcefg',b:'cdefg',C:'adef',c:'deg',d:'bcdeg',E:'adefg',F:'aefg',G:'acdef',H:'bcefg',h:'cefg',I:'bc',i:'c',L:'def',n:'ceg',o:'cdeg',
@@ -436,7 +436,8 @@ async function gameOver(t){
  while(t===tok){
   if(!await say('FInAL',1000,t,true))return;
   if(!await say(`${pad2(S.sc[0])}    ${pad2(S.sc[1])}`,1600,t))return;
-  if(!await say(`${w} UInS`,1200,t))return;
+  if(!await say(w,900,t))return;
+  if(!await say('UInS',900,t))return;
  }
 }
 
