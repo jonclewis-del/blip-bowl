@@ -46,7 +46,8 @@ main{display:flex;justify-content:center;padding:18px 12px 8px}
 .seg svg{width:3.1em;height:4.8em;overflow:visible}
 .seg polygon,.seg circle{fill:#3a0c08;transition:fill .04s}
 .seg .on{fill:#ff3d24;filter:drop-shadow(0 0 2px #ff2a10)}
-.board{display:flex;flex-wrap:wrap;justify-content:center;gap:.8em 1.6em;margin:-.2em 0 1.6em}
+.board{display:flex;flex-direction:column;align-items:center;gap:.7em;margin:-.2em 0 1.6em}
+.brow{display:flex;justify-content:center;gap:2em}
 .rd{display:flex;flex-direction:column;align-items:center;gap:.45em}
 .rd span{font:700 1.15em/1 "Archivo Narrow",sans-serif;color:#f3d9a8;white-space:nowrap}
 .sm{display:flex;gap:.15em;background:#150303;padding:.45em .7em;border-radius:.5em;box-shadow:inset 0 .2em .5em #000,0 0 0 .2em #241005}
@@ -72,6 +73,8 @@ main{display:flex;justify-content:center;padding:18px 12px 8px}
 .led.r::after{background:#ffd2c4;box-shadow:0 0 .4em #fff,0 0 .9em #ff3b22,0 0 2em rgba(255,50,20,.8)}
 .led.w::after{background:#ffd2c4;box-shadow:0 0 .4em #fff,0 0 .9em #ff3b22;animation:bl .5s steps(2) infinite}
 .led.o::after{width:1.1em;height:1.1em;border-radius:50%;background:#fff;box-shadow:0 0 .6em #fff,0 0 1.4em #ff3b22;animation:none}
+.led.z{background:rgba(80,130,255,.16);background-image:repeating-linear-gradient(135deg,transparent 0 .6em,rgba(120,160,255,.12) .6em .8em)}
+.led.gl{box-shadow:inset 3px 0 0 rgba(255,255,255,.6)}
 .led.x::after{animation:bl .16s steps(2) infinite}
 @keyframes fl{50%{opacity:.78}}
 @keyframes bl{50%{opacity:.1}}
@@ -115,12 +118,12 @@ kbd{font:600 13px/1 Archivo,sans-serif;background:#f4f7ee;color:#1b3a1e;border-r
 @media(max-width:700px){.dev{--u:min(10px,calc((100vw - 20px)/50));width:50em;padding:2em 1.8em 2.6em;border-radius:4em}
  .face{padding:1.6em 1.4em 2em}.brand b{font-size:4em}.brand span{font-size:1.4em}
  .lens{padding:1em}.grid{grid-template-rows:repeat(3,4.3em)}.top{margin-bottom:1em}.board{margin-bottom:1.1em}.brand{padding-bottom:.5em}
- .yard{padding-top:.6em}.grille{margin-top:1.4em}.led::after{width:2.6em}
+ .yard{display:none}.brow{gap:1.4em}.board{gap:.5em}.grille{margin-top:1.4em}.led::after{width:2.6em}
  .ctl{flex-direction:column;align-items:stretch;gap:1.6em;margin-top:1.6em}
  .left{flex-direction:row;align-items:flex-end;justify-content:space-between;gap:1.6em}
  .keys{gap:1.2em}.btn{font-size:1.2em}.btn i{width:4.9em;height:4.9em}
- .pad{align-self:center;grid-template-columns:repeat(3,10.6em);grid-template-rows:repeat(3,8.4em);border-radius:4em;padding:.6em}
- .pad button{width:9.6em;height:7.7em;border-radius:2.6em}.pad svg{width:3.4em;height:3.4em}.pad .hub span{font-size:1.9em}.seg svg{width:2.6em;height:4em}.lamp{width:5em}}
+ .pad{align-self:center;grid-template-columns:repeat(3,10.6em);grid-template-rows:repeat(3,8em);border-radius:4em;padding:.6em}
+ .pad button{width:9.6em;height:7.4em;border-radius:2.6em}.pad svg{width:3.4em;height:3.4em}.pad .hub span{font-size:1.9em}.seg svg{width:2.3em;height:3.5em}.lamp{width:5em}}
 @media(prefers-reduced-motion:reduce){.led.d::after{animation:none}.knob{transition:none}}
 </style>
 </head>
@@ -139,11 +142,17 @@ kbd{font:600 13px/1 Archivo,sans-serif;background:#f4f7ee;color:#1b3a1e;border-r
    <div class="lamp"><i id="lv"></i>VISITOR</div>
   </div>
   <div class="board">
-   <div class="rd"><span>DOWN</span><div class="sm" id="b-dn"></div></div>
-   <div class="rd"><span>YARDS TO GO</span><div class="sm" id="b-tg"></div></div>
-   <div class="rd"><span id="b-side">BALL ON</span><div class="sm" id="b-fp"></div></div>
-   <div class="rd"><span>HOME</span><div class="sm" id="b-h"></div></div>
-   <div class="rd"><span>VISITOR</span><div class="sm" id="b-v"></div></div>
+   <div class="brow">
+    <div class="rd"><span>DOWN</span><div class="sm" id="b-dn"></div></div>
+    <div class="rd"><span>TO GO</span><div class="sm" id="b-tg"></div></div>
+    <div class="rd"><span id="b-side">BALL ON</span><div class="sm" id="b-fp"></div></div>
+   </div>
+   <div class="brow">
+    <div class="rd"><span>HOME</span><div class="sm" id="b-h"></div></div>
+    <div class="rd"><span>QTR</span><div class="sm" id="b-q"></div></div>
+    <div class="rd"><span>TIME LEFT</span><div class="sm" id="b-t"></div></div>
+    <div class="rd"><span>VISITOR</span><div class="sm" id="b-v"></div></div>
+   </div>
   </div>
   <div class="lens"><div class="grid" id="grid"></div></div>
   <div class="yard"><span>◄ OWN GOAL</span><span>RUN THIS WAY ►</span></div>
@@ -179,7 +188,7 @@ kbd{font:600 13px/1 Archivo,sans-serif;background:#f4f7ee;color:#1b3a1e;border-r
   <li>The play ends when a tackler reaches you, or you run into one.</li>
   <li>Passing: at the snap a receiver (the slowly blinking blip) runs downfield. Press PASS, or tap him, to throw before you cross the line of scrimmage. Then run with him after the catch.</li>
   <li>Throw to an open receiver: a defender next to him can knock the ball down or intercept it.</li>
-  <li>Past the right edge, the field scrolls and a new wave of defense appears.</li>
+  <li>Past the right edge, the field scrolls and a new wave of defense appears. Near the goal line the end zone shows up as a blue striped area: get your blip into it for a touchdown.</li>
  </ul></section>
  <section><h2>Rules</h2><ul>
   <li>Four downs to gain 10 yards. Fail on 4th down and the other team takes over. The defense lines up three across right in front of you, with a linebacker and a safety behind.</li>
@@ -200,7 +209,7 @@ kbd{font:600 13px/1 Archivo,sans-serif;background:#f4f7ee;color:#1b3a1e;border-r
 
 <script>
 {
-document.getElementById('ver').textContent='Version 2.1: always-on scoreboard (down, yards to go, ball on, scores) and a marked field. 2.0 added passing.';
+document.getElementById('ver').textContent='Version 2.2: end zones on the field and the quarter and time left on the scoreboard. 2.1 added the scoreboard, 2.0 passing.';
 /* ---------- 7-segment display ---------- */
 const SEG={'0':'abcdef','1':'bc','2':'abdeg','3':'abcdg','4':'bcfg','5':'acdfg','6':'acdefg','7':'abc','8':'abcdefg','9':'abcdfg',
  A:'abcefg',b:'cdefg',C:'adef',c:'deg',d:'bcdeg',E:'adefg',F:'aefg',G:'acdef',H:'bcefg',h:'cefg',I:'bc',L:'def',n:'ceg',o:'cdeg',
@@ -223,7 +232,7 @@ function mk(el,n){
 }
 const segEl=document.getElementById('seg'),show=mk(segEl,8);
 const $=id=>document.getElementById(id);
-const bd={dn:mk($('b-dn'),1),tg:mk($('b-tg'),2),fp:mk($('b-fp'),2),h:mk($('b-h'),2),v:mk($('b-v'),2)},side=$('b-side');
+const bd={dn:mk($('b-dn'),1),tg:mk($('b-tg'),2),fp:mk($('b-fp'),2),h:mk($('b-h'),2),v:mk($('b-v'),2),t:mk($('b-t'),4),q:mk($('b-q'),1)},side=$('b-side');
 
 /* ---------- LED field ---------- */
 const gridEl=document.getElementById('grid');
@@ -281,7 +290,7 @@ const sfx={
 };
 
 /* ---------- game state ---------- */
-const VER='2.1'; // shown on the display at power-on and under How to play
+const VER='2.2'; // shown on the display at power-on and under How to play
 const S={pw:0,q:1,clock:900,sc:[0,0],off:0,first:0,yard:20,down:1,mark:30,ret:false,mode:'off',base:0,run:{r:1,c:0},defs:[],seq:null,ov:null};
 let seqTok=0,defAcc=0,clkAcc=0,blinkRunner=false;
 
@@ -484,6 +493,7 @@ gridEl.addEventListener('pointerdown',e=>{
 function board(on){
  if(!on){for(const k in bd)bd[k]('');side.textContent='BALL ON';return}
  bd.h(pad2(S.sc[0]));bd.v(pad2(S.sc[1]));
+ bd.q(String(S.q));bd.t(`${pad2(Math.floor(S.clock/60))}.${String(S.clock%60).padStart(2,'0')}`);
  if(S.ret||S.mode==='over'||S.mode==='off'){bd.dn('-');bd.tg('--');bd.fp('--');side.textContent='BALL ON';return}
  bd.dn(String(S.down));bd.tg(S.mark>=100?' G':pad2(S.mark-S.yard));
  bd.fp(S.yard===50?'50':pad2(S.yard<50?S.yard:100-S.yard));
@@ -505,6 +515,7 @@ function frame(now){
  leds.forEach(l=>l.className='led');
  if(on){
   S.defs.forEach(d=>{if(d.c>=0&&d.c<9)leds[d.r*9+d.c].classList.add('d')});
+  for(let c=0;c<9;c++)if(S.mode!=='over'&&S.base+c>=100&&S.run.c>-9)for(let r=0;r<3;r++)leds[r*9+c].classList.add('z',...(S.base+c===100?['gl']:[]));
   if(S.rec)leds[S.rec.r*9+S.rec.c].classList.add('w');
   if(S.ball)leds[S.ball.r*9+S.ball.c].classList.add('o');
   const R=S.run;if(R.c>=0&&R.c<9){const l=leds[R.r*9+R.c];l.classList.add('r');if(blinkRunner&&S.mode!=='ready')l.classList.add('x')}
@@ -517,7 +528,7 @@ function frame(now){
  if(!on)show('');
  else if(S.seq){let t=typeof S.seq.t==='function'?S.seq.t():S.seq.t;if(S.seq.blink&&(now/220|0)%2)t='';show(t)}
  else if(S.ov){const i=Math.floor((now-S.ov.t)/1100);if(i>=S.ov.f.length)S.ov=null;else show(S.ov.f[i])}
- if(on&&!S.seq&&!S.ov)show(clockTxt());
+ if(on&&!S.seq&&!S.ov)show(S.mode==='live'||S.mode==='air'?'':`qtr ${S.q}`);
  requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
