@@ -169,10 +169,12 @@ kbd{font:600 13px/1 Archivo,sans-serif;background:#f4f7ee;color:#1b3a1e;border-r
   <li><kbd>P</kbd> moves the power switch: Off, Rookie, Pro · <kbd>M</kbd> sound on or off</li>
   <li>Two players take turns on offense. The HOME or VISITOR lamp shows who has the ball. STATUS shows down, distance and field position.</li>
  </ul></section>
+ <p id="ver" style="grid-column:1/-1;margin:0;opacity:.85"></p>
 </div>
 
 <script>
 {
+document.getElementById('ver').textContent='Version 1.4: punt returns, touchbacks, shanks and boomers.';
 /* ---------- 7-segment display ---------- */
 const SEG={'0':'abcdef','1':'bc','2':'abdeg','3':'abcdg','4':'bcfg','5':'acdfg','6':'acdefg','7':'abc','8':'abcdefg','9':'abcdfg',
  A:'abcefg',b:'cdefg',C:'adef',c:'deg',d:'bcdeg',E:'adefg',F:'aefg',G:'acdef',H:'bcefg',h:'cefg',I:'bc',L:'def',n:'ceg',o:'cdeg',
@@ -245,6 +247,7 @@ const sfx={
 };
 
 /* ---------- game state ---------- */
+const VER='1.4'; // shown on the display at power-on and under How to play
 const S={pw:0,q:1,clock:900,sc:[0,0],off:0,first:0,yard:20,down:1,mark:30,ret:false,mode:'off',base:0,run:{r:1,c:0},defs:[],seq:null,ov:null};
 let seqTok=0,defAcc=0,clkAcc=0,blinkRunner=false;
 
@@ -270,7 +273,7 @@ function setupPlay(){S.base=S.yard;S.run={r:1,c:0};S.defs=formation();S.mode='re
 
 function newGame(){
  S.q=1;S.clock=900;S.sc=[0,0];S.first=Math.random()<.5?0:1;
- seq([F('',300),F('88888888',700),F('',300),F(scoreTxt(),900)],()=>kickoff(S.first));
+ seq([F('',300),F('88888888',700),F(`UEr ${VER}`,1100),F('',300),F(scoreTxt(),900)],()=>kickoff(S.first));
 }
 function kickoff(team){
  S.off=team;S.ret=true;S.rk='ko';S.yard=2+(Math.random()*9|0);S.down=1;S.mark=S.yard+10;
