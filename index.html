@@ -52,7 +52,7 @@ main{display:flex;justify-content:center;padding:18px 12px 8px}
 .lens::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
  background:linear-gradient(160deg,rgba(255,255,255,.09),transparent 40%),
  repeating-linear-gradient(90deg,transparent 0 calc(100%/9 - 1px),rgba(255,120,90,.09) calc(100%/9 - 1px) calc(100%/9))}
-.grid{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));grid-template-rows:repeat(3,5em);position:relative}
+.grid{touch-action:none;cursor:pointer;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));grid-template-rows:repeat(3,5em);position:relative}
 .led{display:grid;place-items:center}
 .led::after{content:"";width:2.4em;height:.85em;border-radius:.3em;background:#3a0a08;box-shadow:inset 0 0 .2em #000}
 .led.d::after{background:#e8301c;box-shadow:0 0 .5em #ff2a10,0 0 1.2em rgba(255,40,20,.45);animation:fl .11s steps(2) infinite}
@@ -86,8 +86,8 @@ main{display:flex;justify-content:center;padding:18px 12px 8px}
 .pad .hub{grid-area:2/2;font:700 1.3em/1.1 "Archivo Narrow",sans-serif;color:#4a2508;text-align:center}
 .grille{display:flex;gap:.7em;justify-content:center;margin-top:2em}
 .grille{align-items:center}
-#snd{all:unset;cursor:pointer;font:700 1.3em/1 "Archivo Narrow",sans-serif;color:#4a2508;padding:.6em 1em;border-radius:1em;background:rgba(74,37,8,.15)}
-#snd:focus-visible{outline:2px solid #fff}
+#snd,#help{all:unset;cursor:pointer;font:700 1.3em/1 "Archivo Narrow",sans-serif;color:#4a2508;padding:.6em 1em;border-radius:1em;background:rgba(74,37,8,.15)}
+#snd:focus-visible,#help:focus-visible{outline:2px solid #fff}
 .grille i{width:.8em;height:.8em;border-radius:50%;background:#7a4a0c;box-shadow:inset 0 .2em .2em #3a1f0d}
 
 /* ---------- instructions ---------- */
@@ -99,8 +99,11 @@ kbd{font:600 13px/1 Archivo,sans-serif;background:#f4f7ee;color:#1b3a1e;border-r
 @media(max-width:700px){.dev{--u:min(10px,calc((100vw - 20px)/50));width:50em;padding:2em 1.8em 2.6em;border-radius:4em}
  .face{padding:1.6em 1.4em 2em}.brand b{font-size:4em}.brand span{font-size:1.4em}
  .lens{padding:1.2em 1em}.led::after{width:2.6em}
- .ctl{flex-wrap:nowrap;justify-content:space-between;gap:1.6em;margin-top:2em}.keys{gap:1em}.btn i{width:5.4em;height:5.4em}
- .pad{grid-template-columns:repeat(3,6.4em);grid-template-rows:repeat(3,6.4em);padding:.4em}.pad button{width:5.9em;height:5.9em}.seg svg{width:2.8em;height:4.4em}.lamp{width:5em}}
+ .ctl{flex-direction:column;align-items:stretch;gap:2.2em;margin-top:2em}
+ .left{flex-direction:row;align-items:flex-end;justify-content:space-between;gap:1.6em}
+ .keys{gap:1.2em}.btn{font-size:1.2em}.btn i{width:4.9em;height:4.9em}
+ .pad{align-self:center;grid-template-columns:repeat(3,10.6em);grid-template-rows:repeat(3,9em);border-radius:4em;padding:.6em}
+ .pad button{width:9.6em;height:8.2em;border-radius:2.6em}.pad svg{width:3.4em;height:3.4em}.pad .hub{font-size:1.6em}.seg svg{width:2.8em;height:4.4em}.lamp{width:5em}}
 @media(prefers-reduced-motion:reduce){.led.d::after{animation:none}.knob{transition:none}}
 </style>
 </head>
@@ -141,7 +144,7 @@ kbd{font:600 13px/1 Archivo,sans-serif;background:#f4f7ee;color:#1b3a1e;border-r
    <button class="dw" data-m="d" aria-label="Down"><svg viewBox="0 0 10 10"><path d="M5 9 9 2H1z"/></svg></button>
   </div>
  </div>
- <div class="grille"><i></i><i></i><i></i><i></i><button id="snd" aria-pressed="true">TAP FOR SOUND</button><i></i><i></i><i></i><i></i></div>
+ <div class="grille"><i></i><i></i><i></i><i></i><button id="snd" aria-pressed="true">TAP FOR SOUND</button><button id="help">HOW TO PLAY</button><i></i><i></i><i></i><i></i></div>
 </div>
 </main>
 
@@ -159,6 +162,7 @@ kbd{font:600 13px/1 Archivo,sans-serif;background:#f4f7ee;color:#1b3a1e;border-r
   <li>Four 15-minute quarters. The clock runs only while the ball is live.</li>
  </ul></section>
  <section><h2>Controls</h2><ul>
+  <li>On a phone, tap the big arrow buttons, or tap the field itself: above, below or ahead of your bright blip moves you that way.</li>
   <li><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> or <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> to run</li>
   <li><kbd>K</kbd> kick · <kbd>Z</kbd> score · <kbd>X</kbd> status</li>
   <li><kbd>P</kbd> moves the power switch: Off, Rookie, Pro · <kbd>M</kbd> sound on or off</li>
@@ -380,6 +384,12 @@ const sndB=document.getElementById('snd');
 function toggleMute(){if(!muted&&!(ac&&ac.state==='running')){audio();setTimeout(()=>sfx.click(),60);return}muted=!muted;sndLabel();if(!muted)sfx.click()}
 sndLabel();
 sndB.addEventListener('click',toggleMute);
+document.getElementById('help').addEventListener('click',()=>document.querySelector('.info').scrollIntoView({behavior:'smooth'}));
+gridEl.addEventListener('pointerdown',e=>{
+ e.preventDefault();if(!S.pw)return;const r=gridEl.getBoundingClientRect(),R=S.run;
+ const col=Math.floor((e.clientX-r.left)/r.width*9),row=Math.floor((e.clientY-r.top)/r.height*3);
+ const c=R.c<0?0:R.c;move(row<R.r?'u':row>R.r?'d':col<c?'b':'f');
+});
 /* ---------- main loop ---------- */
 const lh=document.getElementById('lh'),lv=document.getElementById('lv');
 let last=performance.now();
