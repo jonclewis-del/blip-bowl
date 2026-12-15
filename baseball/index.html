@@ -168,8 +168,8 @@ kbd{font:600 13px/1 Archivo,sans-serif;background:#f4f7ee;color:#1b3a1e;border-r
 
 <script>
 {
-const VER='1.0';
-document.getElementById('ver').textContent='Blip Ball version 1.0.';
+const VER='1.1';
+document.getElementById('ver').textContent='Blip Ball version 1.1: easier hit timing (slower Rookie pitches, a bigger sweet spot, and slightly early or late swings still make contact).';
 /* ---------- seven-segment readouts ---------- */
 const SEG={'0':'abcdef','1':'bc','2':'abdeg','3':'abcdg','4':'bcfg','5':'acdfg','6':'acdefg','7':'abc','8':'abcdefg','9':'abcdfg',
  A:'abcefg',b:'cdefg',C:'adef',c:'deg',d:'bcdeg',E:'adefg',F:'aefg',G:'acdef',H:'bcefg',h:'cefg',I:'bc',i:'c',L:'def',n:'ceg',o:'cdeg',
@@ -281,8 +281,8 @@ async function pitch(){
  if(S.mode!=='ready')return;
  const t=tok;S.mode='pitch';S.swung=false;
  const pro=S.pw===2,strike=Math.random()<.68;
- let step=pro?120+Math.random()*90:175+Math.random()*70;
- if(pro&&Math.random()<.16)step=300;                      // change-up
+ let step=pro?140+Math.random()*80:200+Math.random()*60;
+ if(pro&&Math.random()<.16)step=320;                      // change-up
  const path=['p0','p1','p2',strike?'p3':'o3',strike?'p4':'o4','c'];
  S.pitch={path,i:0,step,strike,at:performance.now()};
  for(let i=0;i<path.length;i++){
@@ -300,12 +300,15 @@ function swing(){
  if(S.mode!=='pitch'||S.swung)return;
  S.swung=true;const p=S.pitch,id=p.path[p.i],f=(performance.now()-p.at)/p.step,pro=S.pw===2;
  let res;
- if(id==='p0'||id==='p1'||id==='c')res='miss';
- else if(id==='p2')res=Math.random()<.55?'miss':'foul';
- else if(id==='p3')res=pick([['foul',.45],['go',.35],['1',.2]]);
+ // forgiving window: the back half of the blip before the plate and the first part of the catcher's blip still count as contact
+ const solid=pick([['1',.34],['2',.1],['go',.3],['fo',.2],['foul',.06]]);
+ if(id==='p0'||id==='p1')res='miss';
+ else if(id==='c')res=f<(pro?.15:.25)?solid:'miss';
+ else if(id==='p2')res=Math.random()<.4?'miss':'foul';
+ else if(id==='p3')res=f>(pro?.7:.6)?solid:pick([['foul',.45],['go',.3],['1',.25]]);
  else if(id==='p4'){
-  const sweet=Math.abs(f-.5)<(pro?.15:.22);
-  res=sweet?pick([['hr',pro?.2:.24],['3',.06],['2',.22],['1',.28],['fo',.2]]):pick([['1',.34],['2',.1],['go',.3],['fo',.2],['foul',.06]]);
+  const sweet=Math.abs(f-.5)<(pro?.2:.28);
+  res=sweet?pick([['hr',pro?.2:.24],['3',.06],['2',.22],['1',.28],['fo',.2]]):solid;
  }
  else res=pick([['miss',.55],['foul',.3],['go',.15]]);   // chasing a ball off the plate
  S.mode='play';sfx.swing();
