@@ -57,6 +57,8 @@ main{display:flex;justify-content:center;padding:18px 12px 8px}
 .led::after{content:"";width:2.4em;height:.85em;border-radius:.3em;background:#3a0a08;box-shadow:inset 0 0 .2em #000}
 .led.d::after{background:#e8301c;box-shadow:0 0 .5em #ff2a10,0 0 1.2em rgba(255,40,20,.45);animation:fl .11s steps(2) infinite}
 .led.r::after{background:#ffd2c4;box-shadow:0 0 .4em #fff,0 0 .9em #ff3b22,0 0 2em rgba(255,50,20,.8)}
+.led.w::after{background:#ffd2c4;box-shadow:0 0 .4em #fff,0 0 .9em #ff3b22;animation:bl .5s steps(2) infinite}
+.led.o::after{width:1.1em;height:1.1em;border-radius:50%;background:#fff;box-shadow:0 0 .6em #fff,0 0 1.4em #ff3b22;animation:none}
 .led.x::after{animation:bl .16s steps(2) infinite}
 @keyframes fl{50%{opacity:.78}}
 @keyframes bl{50%{opacity:.1}}
@@ -83,7 +85,8 @@ main{display:flex;justify-content:center;padding:18px 12px 8px}
  background:radial-gradient(circle at 40% 30%,#6c3a1a,#3a1f0d 70%);box-shadow:0 .45em 0 #2a1406,0 .7em .8em rgba(0,0,0,.45),inset 0 .2em .2em rgba(255,255,255,.2)}
 .pad svg{width:2.4em;height:2.4em;fill:#f3d9a8}
 .pad .u{grid-area:1/2}.pad .b{grid-area:2/1}.pad .f{grid-area:2/3}.pad .dw{grid-area:3/2}
-.pad .hub{grid-area:2/2;font:700 1.3em/1.1 "Archivo Narrow",sans-serif;color:#4a2508;text-align:center}
+.pad .hub{grid-area:2/2}.pad button.hub{background:radial-gradient(circle at 40% 30%,#e2412b,#9c1d0e 70%);box-shadow:0 .45em 0 #5c0e05,0 .7em .8em rgba(0,0,0,.45),inset 0 .2em .2em rgba(255,255,255,.3)}
+.pad .hub span{font:700 1.4em/1 "Archivo Narrow",sans-serif;color:#fff}
 .grille{display:flex;gap:.7em;justify-content:center;margin-top:2em}
 .grille{align-items:center}
 #snd,#help{all:unset;cursor:pointer;font:700 1.3em/1 "Archivo Narrow",sans-serif;color:#4a2508;padding:.6em 1em;border-radius:1em;background:rgba(74,37,8,.15)}
@@ -103,7 +106,7 @@ kbd{font:600 13px/1 Archivo,sans-serif;background:#f4f7ee;color:#1b3a1e;border-r
  .left{flex-direction:row;align-items:flex-end;justify-content:space-between;gap:1.6em}
  .keys{gap:1.2em}.btn{font-size:1.2em}.btn i{width:4.9em;height:4.9em}
  .pad{align-self:center;grid-template-columns:repeat(3,10.6em);grid-template-rows:repeat(3,9em);border-radius:4em;padding:.6em}
- .pad button{width:9.6em;height:8.2em;border-radius:2.6em}.pad svg{width:3.4em;height:3.4em}.pad .hub{font-size:1.6em}.seg svg{width:2.8em;height:4.4em}.lamp{width:5em}}
+ .pad button{width:9.6em;height:8.2em;border-radius:2.6em}.pad svg{width:3.4em;height:3.4em}.pad .hub span{font-size:1.9em}.seg svg{width:2.8em;height:4.4em}.lamp{width:5em}}
 @media(prefers-reduced-motion:reduce){.led.d::after{animation:none}.knob{transition:none}}
 </style>
 </head>
@@ -139,7 +142,7 @@ kbd{font:600 13px/1 Archivo,sans-serif;background:#f4f7ee;color:#1b3a1e;border-r
   <div class="pad">
    <button class="u" data-m="u" aria-label="Up"><svg viewBox="0 0 10 10"><path d="M5 1 9 8H1z"/></svg></button>
    <button class="b" data-m="b" aria-label="Back"><svg viewBox="0 0 10 10"><path d="M1 5 8 1v8z"/></svg></button>
-   <div class="hub">RUN</div>
+   <button class="hub" id="bp" aria-label="Pass"><span>PASS</span></button>
    <button class="f" data-m="f" aria-label="Forward"><svg viewBox="0 0 10 10"><path d="M9 5 2 1v8z"/></svg></button>
    <button class="dw" data-m="d" aria-label="Down"><svg viewBox="0 0 10 10"><path d="M5 9 9 2H1z"/></svg></button>
   </div>
@@ -151,8 +154,10 @@ kbd{font:600 13px/1 Archivo,sans-serif;background:#f4f7ee;color:#1b3a1e;border-r
 <div class="info">
  <section><h2>How to play</h2><ul>
   <li>You are the bright blip. The five flickering blips are tacklers.</li>
-  <li>Any direction button snaps the ball and starts the play. Then run right toward the goal line.</li>
+  <li>The first press of any arrow or PASS snaps the ball and starts the play. Then run right toward the goal line, or pass.</li>
   <li>The play ends when a tackler reaches you, or you run into one.</li>
+  <li>Passing: at the snap a receiver (the slowly blinking blip) runs downfield. Press PASS, or tap him, to throw before you cross the line of scrimmage. Then run with him after the catch.</li>
+  <li>Throw to an open receiver: a defender next to him can knock the ball down or intercept it.</li>
   <li>Past the right edge, the field scrolls and a new wave of defense appears.</li>
  </ul></section>
  <section><h2>Rules</h2><ul>
@@ -165,7 +170,7 @@ kbd{font:600 13px/1 Archivo,sans-serif;background:#f4f7ee;color:#1b3a1e;border-r
  <section><h2>Controls</h2><ul>
   <li>On a phone, tap the big arrow buttons, or tap the field itself: above, below or ahead of your bright blip moves you that way.</li>
   <li><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> or <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> to run</li>
-  <li><kbd>K</kbd> kick · <kbd>Z</kbd> score · <kbd>X</kbd> status</li>
+  <li><kbd>Space</kbd> pass · <kbd>K</kbd> kick · <kbd>Z</kbd> score · <kbd>X</kbd> status</li>
   <li><kbd>P</kbd> moves the power switch: Off, Rookie, Pro · <kbd>M</kbd> sound on or off</li>
   <li>Two players take turns on offense. The HOME or VISITOR lamp shows who has the ball. STATUS shows down, distance and field position.</li>
  </ul></section>
@@ -174,7 +179,7 @@ kbd{font:600 13px/1 Archivo,sans-serif;background:#f4f7ee;color:#1b3a1e;border-r
 
 <script>
 {
-document.getElementById('ver').textContent='Version 1.4: punt returns, touchbacks, shanks and boomers.';
+document.getElementById('ver').textContent='Version 2.0: passing, receivers, interceptions and incomplete passes.';
 /* ---------- 7-segment display ---------- */
 const SEG={'0':'abcdef','1':'bc','2':'abdeg','3':'abcdg','4':'bcfg','5':'acdfg','6':'acdefg','7':'abc','8':'abcdefg','9':'abcdfg',
  A:'abcefg',b:'cdefg',C:'adef',c:'deg',d:'bcdeg',E:'adefg',F:'aefg',G:'acdef',H:'bcefg',h:'cefg',I:'bc',L:'def',n:'ceg',o:'cdeg',
@@ -243,11 +248,14 @@ const sfx={
  horn:()=>buzz(440,1),
  on:()=>{tone(1320,.07);tone(2640,.07,.09)},
  blip:()=>tone(2900,.02,0,.12),
- click:()=>tone(2400,.015,0,.1)
+ click:()=>tone(2400,.015,0,.1),
+ throw:()=>[1400,1800,2200,2600].forEach((f,i)=>tone(f,.03,i*.035,.1)),
+ catch:()=>{tone(2093,.06);tone(2637,.09,.08)},
+ inc:()=>{tone(392,.12);tone(294,.2,.14)}
 };
 
 /* ---------- game state ---------- */
-const VER='1.4'; // shown on the display at power-on and under How to play
+const VER='2.0'; // shown on the display at power-on and under How to play
 const S={pw:0,q:1,clock:900,sc:[0,0],off:0,first:0,yard:20,down:1,mark:30,ret:false,mode:'off',base:0,run:{r:1,c:0},defs:[],seq:null,ov:null};
 let seqTok=0,defAcc=0,clkAcc=0,blinkRunner=false;
 
@@ -269,7 +277,8 @@ function formation(){
  const t=T[Math.random()*T.length|0];
  const out=[];for(const [r,c] of t){const n=Math.min(8,c+(Math.random()<.3?1:0));out.push({r,c:out.some(o=>o.r===r&&o.c===n)?c:n})}return out;
 }
-function setupPlay(){S.base=S.yard;S.run={r:1,c:0};S.defs=formation();S.mode='ready';blinkRunner=false}
+let recAcc=0;
+function setupPlay(){S.rec=null;S.ball=null;S.base=S.yard;S.run={r:1,c:0};S.defs=formation();S.mode='ready';blinkRunner=false}
 
 function newGame(){
  S.q=1;S.clock=900;S.sc=[0,0];S.first=Math.random()<.5?0:1;
@@ -282,7 +291,7 @@ function kickoff(team){
 }
 
 function move(dir){
- if(S.mode==='ready'){S.mode='live';defAcc=0;clkAcc=0;sfx.snap()}
+ if(S.mode==='ready'){S.mode='live';defAcc=0;clkAcc=0;recAcc=0;S.snapAt=performance.now();sfx.snap();if(!S.ret)S.rec={r:Math.random()<.5?0:2,c:1};return}
  if(S.mode!=='live')return;
  const R=S.run;let r=R.r,c=R.c;
  if(dir==='u')r--;else if(dir==='d')r++;else if(dir==='f')c++;else c--;
@@ -290,23 +299,66 @@ function move(dir){
  if(c>8){S.base+=9;c=0;S.defs=formation();sfx.blip()}
  if(S.defs.some(d=>d.r===r&&d.c===c)){R.r=r;R.c=c;return tackle()}
  R.r=r;R.c=c;sfx.step();
+ if(S.rec&&S.base+c>S.yard)S.rec=null; // crossed the line: no pass this play
  if(S.base+c>=100)touchdown();
 }
 
 function defTick(){
- const R=S.run,dist=d=>Math.abs(d.r-R.r)+Math.abs(d.c-R.c);
+ const R=S.run,cover=S.rec&&Math.random()<(S.pw===2?.28:.2),T=cover?S.rec:R,dist=d=>Math.abs(d.r-T.r)+Math.abs(d.c-T.c);
  const smart=S.pw===2?.75:.5;
- let d=Math.random()<smart?S.defs.reduce((a,b)=>dist(b)<dist(a)?b:a):S.defs[Math.random()*S.defs.length|0];
- const dr=Math.sign(R.r-d.r),dc=Math.sign(R.c-d.c);
+ let d=cover?S.defs.reduce((a,b)=>b.c>a.c?b:a):Math.random()<smart?S.defs.reduce((a,b)=>dist(b)<dist(a)?b:a):S.defs[Math.random()*S.defs.length|0];
+ const dr=Math.sign(T.r-d.r),dc=Math.sign(T.c-d.c);
  let nr=d.r,nc=d.c;
  if(dr&&(!dc||Math.random()<.45))nr+=dr;else if(dc)nc+=dc;else return;
  if(S.defs.some(o=>o!==d&&o.r===nr&&o.c===nc))return;
+ if(S.rec&&S.rec.r===nr&&S.rec.c===nc)return;
+ // pass protection: for a moment after the snap the line holds the rush out of the backfield
+ if(S.rec&&nc<=1&&performance.now()-S.snapAt<(S.pw===2?1400:1900))return;
  d.r=nr;d.c=nc;sfx.def();
  if(nr===R.r&&nc===R.c)tackle();
 }
 
+function recTick(){
+ const w=S.rec;if(!w)return;
+ const free=(r,c)=>r>=0&&r<=2&&c<=8&&!S.defs.some(d=>d.r===r&&d.c===c)&&!(S.run.r===r&&S.run.c===c);
+ const side=[w.r-1,w.r+1].sort(()=>Math.random()-.5);
+ let opts;
+ if(w.c>=8)opts=side.map(r=>[r,8]);                                   // end of route: drift to get open
+ else if(w.c>=3&&w.r!==1&&Math.random()<.3)opts=[[1,w.c+1],[w.r,w.c+1]]; // cut across the middle
+ else opts=[[w.r,w.c+1],...side.map(r=>[r,w.c+1]),...side.map(r=>[r,w.c])]; // straight, else slip around
+ const o=opts.find(([r,c])=>free(r,c));if(o){w.r=o[0];w.c=o[1]}
+}
+function pass(){
+ if(S.mode==='ready')return move('snap');
+ if(S.mode!=='live'||!S.rec||S.base+S.run.c>S.yard)return;
+ S.mode='air';sfx.throw();
+ const a={r:S.run.r,c:S.run.c},t={r:S.rec.r,c:S.rec.c},n=Math.max(Math.abs(t.c-a.c),Math.abs(t.r-a.r),1);let i=0;
+ const fly=()=>{if(S.mode!=='air')return;i++;
+  S.ball={r:Math.round(a.r+(t.r-a.r)*i/n),c:Math.round(a.c+(t.c-a.c)*i/n)};
+  if(i<n)setTimeout(fly,70);else setTimeout(()=>{if(S.mode==='air')resolvePass(t,t.c-a.c)},70)};
+ fly();
+}
+function resolvePass(t,len){
+ S.ball=null;S.rec=null;
+ // tight coverage (defender right beside him) vs. loose (diagonal) vs. wide open
+ const tight=S.defs.some(d=>Math.abs(d.r-t.r)+Math.abs(d.c-t.c)<=1),loose=S.defs.some(d=>Math.abs(d.r-t.r)<=1&&Math.abs(d.c-t.c)<=1);
+ const pro=S.pw===2;let pc=tight?(pro?.28:.36):loose?(pro?.62:.72):.93,pi=tight?(pro?.32:.24):loose?.06:.01;
+ if(len>=6)pc-=.1;
+ const roll=Math.random();
+ if(roll<pc){S.run={r:t.r,c:t.c};S.mode='live';sfx.catch();
+  if(S.defs.some(d=>d.r===t.r&&d.c===t.c))return tackle();
+  if(S.base+t.c>=100)touchdown();return}
+ S.mode='dead';const fr=[];
+ if(roll<pc+pi){const spot=S.base+t.c;S.off=1-S.off;S.yard=spot>=100?20:Math.max(1,100-spot);S.down=1;S.mark=Math.min(S.yard+10,100);
+  fr.push(F('IntErCPt',1300,sfx.miss),F('CHAnGE',900))}
+ else{fr.push(F('InCOnP',1100,sfx.inc));S.down++;
+  if(S.down>4){S.off=1-S.off;S.yard=100-S.yard;S.down=1;S.mark=Math.min(S.yard+10,100);fr.push(F('CHAnGE',1200,sfx.miss))}}
+ fr.push(F(()=>downTxt(),1000),F(()=>spotTxt(),1000));
+ seq(fr,()=>clockCheck(setupPlay));
+}
+
 function tackle(){
- S.mode='dead';blinkRunner=true;sfx.tackle();
+ S.mode='dead';S.rec=null;S.ball=null;blinkRunner=true;sfx.tackle();
  const y=S.base+S.run.c,fr=[F('tAcHLE',900)];let next=setupPlay;
  if(S.ret&&y<1&&S.rk==='punt'){S.ret=false;S.sc[1-S.off]+=2;fr.push(F('SAFEtY',1200,sfx.horn),F(scoreTxt(),1400));const k=S.off;next=()=>kickoff(1-k)}
  else if(S.ret){S.ret=false;S.yard=y<1?20:y;S.down=1;S.mark=Math.min(S.yard+10,100);fr.push(F('1St dn',900,sfx.first))}
@@ -383,6 +435,7 @@ addEventListener('keydown',e=>{
  const m=KM[e.code];
  if(m){e.preventDefault();audio();flash(BM[m]);if(S.pw&&!e.repeat)move(m);return}
  if(e.code==='KeyK'){audio();flash('#bk');kick()}
+ else if(e.code==='Space'||e.code==='KeyL'){e.preventDefault();flash('#bp');pass()}
  else if(e.code==='KeyZ'){audio();flash('#bsc');info('s')}
  else if(e.code==='KeyX'){audio();flash('#bst');info('t')}
  else if(e.code==='KeyP'){setPower((S.pw+1)%3)}
@@ -393,10 +446,13 @@ const sndB=document.getElementById('snd');
 function toggleMute(){if(!muted&&!(ac&&ac.state==='running')){audio();setTimeout(()=>sfx.click(),60);return}muted=!muted;sndLabel();if(!muted)sfx.click()}
 sndLabel();
 sndB.addEventListener('click',toggleMute);
+document.getElementById('bp').addEventListener('pointerdown',e=>{e.preventDefault();pass()});
+document.getElementById('bp').addEventListener('click',e=>{if(e.detail===0)pass()});
 document.getElementById('help').addEventListener('click',()=>document.querySelector('.info').scrollIntoView({behavior:'smooth'}));
 gridEl.addEventListener('pointerdown',e=>{
  e.preventDefault();if(!S.pw)return;const r=gridEl.getBoundingClientRect(),R=S.run;
  const col=Math.floor((e.clientX-r.left)/r.width*9),row=Math.floor((e.clientY-r.top)/r.height*3);
+ if(S.rec&&row===S.rec.r&&col===S.rec.c)return pass();
  const c=R.c<0?0:R.c;move(row<R.r?'u':row>R.r?'d':col<c?'b':'f');
 });
 /* ---------- main loop ---------- */
@@ -407,6 +463,7 @@ function frame(now){
  if(S.mode==='live'){
   const iv=(S.pw===2?300:480)-(S.q-1)*15;
   defAcc+=dt;if(defAcc>=iv){defAcc-=iv;defTick()}
+  const ri=S.pw===2?250:290;recAcc+=dt;if(S.mode==='live'&&recAcc>=ri){recAcc-=ri;recTick()}
   clkAcc+=dt;while(clkAcc>=100){clkAcc-=100;if(S.clock>0)S.clock--}
  }
  // field
@@ -414,6 +471,8 @@ function frame(now){
  leds.forEach(l=>l.className='led');
  if(on){
   S.defs.forEach(d=>{if(d.c>=0&&d.c<9)leds[d.r*9+d.c].classList.add('d')});
+  if(S.rec)leds[S.rec.r*9+S.rec.c].classList.add('w');
+  if(S.ball)leds[S.ball.r*9+S.ball.c].classList.add('o');
   const R=S.run;if(R.c>=0&&R.c<9){const l=leds[R.r*9+R.c];l.classList.add('r');if(blinkRunner&&S.mode!=='ready')l.classList.add('x')}
  }
  lh.classList.toggle('on',on&&S.mode!=='over'&&S.off===0);
