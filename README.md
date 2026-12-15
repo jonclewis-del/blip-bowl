@@ -2,6 +2,8 @@
 
 A 1970s-style LED football handheld game that runs in the browser.
 
-Play: https://jonclewis-del.github.io/blip-bowl/
+Play football: https://jonclewis-del.github.io/blip-bowl/
+
+Play baseball (Blip Ball): https://jonclewis-del.github.io/blip-bowl/baseball/
 
 On iPhone, open that link in Safari, tap Share, then Add to Home Screen. It then opens full-screen like an app and works offline.
