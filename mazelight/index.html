@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mazelight">
+<meta name="theme-color" content="#05040c">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Mazelight</title>
+<meta name="claude:search" content="An original neon 3D maze-chase arcade game: steer a glowing orb through a glowing maze collecting light sparks while four wireframe sentinels hunt you. Grab an overcharge core to turn the tables and chase them down. Bloom lighting, particle trails, swipe or joystick controls, levels that speed up. Maze chase game, dot-eating arcade game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Audiowide&family=Chakra+Petch:wght@500;700&display=swap">
+<style>
+:root{color-scheme:dark;--a:#3df2ff;--b:#ff3d9a;--ink:#eafcff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#05040c;color:var(--ink);overflow:hidden;font:16px/1.4 "Chakra Petch",system-ui,sans-serif;
+ -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;
+ padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#stage{position:relative;flex:1;overflow:hidden;touch-action:none}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hud{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;padding:8px 14px;pointer-events:none;
+ font-weight:700;text-shadow:0 0 8px rgba(61,242,255,.8)}
+.hud .sc{font:400 22px/1 Audiowide,sans-serif}
+.hud small{display:block;font-size:11px;opacity:.75;font-weight:500}
+.hud .mid{text-align:center}.hud .right{text-align:right}
+#lives{color:#d8fdff;font-size:15px;letter-spacing:3px;text-shadow:0 0 8px #3df2ff}
+#msg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;padding:20px}
+#msg h1{font:400 clamp(40px,12vw,92px)/1 Audiowide,sans-serif;margin:0;color:#fff;text-shadow:0 0 6px #fff,0 0 18px #ffd23d,0 0 42px #ff8a3d,0 0 80px var(--b)}
+#msg h2{font:400 clamp(22px,6vw,40px)/1.1 Audiowide,sans-serif;margin:0;color:#fff;text-shadow:0 0 12px #ffd23d,0 0 32px var(--b)}
+#msg p{margin:12px 0 0;font-size:16px;max-width:30em;text-shadow:0 0 8px #000,0 0 14px #000,0 0 20px #000}
+#msg .k{color:#ffd23d}#msg .v{opacity:.5;font-size:12px}
+#msg.card{background:radial-gradient(closest-side,rgba(5,4,12,.85),rgba(5,4,12,0))}
+#snd{position:absolute;right:10px;bottom:8px;font:700 12px "Chakra Petch",sans-serif;color:#bfefff;background:rgba(10,20,40,.7);
+ border:1px solid rgba(61,242,255,.4);border-radius:14px;padding:6px 10px;cursor:pointer}
+#snd.need{color:#fff;border-color:#ffd23d;box-shadow:0 0 14px rgba(255,210,61,.6);animation:nb 1.2s ease-in-out infinite}
+@keyframes nb{50%{box-shadow:0 0 2px rgba(255,210,61,.2)}}
+/* ---------- joystick pad ---------- */
+#pad{position:relative;height:clamp(150px,27dvh,230px);touch-action:none;display:grid;place-items:center;container-type:size;
+ background:radial-gradient(120% 120% at 50% 0,#1a0f2e,#05040c 70%);border-top:1px solid rgba(255,210,61,.22)}
+#joy{position:relative;width:min(86cqh,70cqw);aspect-ratio:1;border-radius:50%;
+ background:radial-gradient(circle at 50% 35%,#2a2440,#120e22 62%,#0b0816);
+ box-shadow:0 0 0 1.5px rgba(255,210,61,.45),0 0 26px rgba(255,210,61,.18),inset 0 2px 0 rgba(255,255,255,.08),inset 0 -10px 30px rgba(0,0,0,.6)}
+.ar{position:absolute;width:0;height:0;border:clamp(9px,4.5cqmin,15px) solid transparent;opacity:.55;transition:opacity .08s,filter .08s}
+.ar.u{left:50%;top:9%;transform:translateX(-50%);border-bottom-color:#ffd23d;border-top-width:0}
+.ar.d{left:50%;bottom:9%;transform:translateX(-50%);border-top-color:#ffd23d;border-bottom-width:0}
+.ar.l{top:50%;left:9%;transform:translateY(-50%);border-right-color:#ffd23d;border-left-width:0}
+.ar.r{top:50%;right:9%;transform:translateY(-50%);border-left-color:#ffd23d;border-right-width:0}
+.ar.on{opacity:1;filter:drop-shadow(0 0 8px #ffd23d)}
+#nub{position:absolute;left:50%;top:50%;width:30%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;
+ background:radial-gradient(circle at 50% 35%,#4a3a1e,#231a0e 70%);box-shadow:0 0 0 1.5px rgba(255,210,61,.7),0 0 18px rgba(255,210,61,.35)}
+#hint{position:absolute;left:12px;top:14px;max-width:24%;text-align:left;line-height:1.3;font:700 11px "Chakra Petch",sans-serif;color:#d8cfa8;opacity:.6;pointer-events:none}
+#pause{position:absolute;right:10px;top:10px;font:700 12px "Chakra Petch",sans-serif;color:#bfefff;background:rgba(10,20,40,.6);
+ border:1px solid rgba(61,242,255,.4);border-radius:14px;padding:6px 12px;cursor:pointer}
+button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+@media (min-aspect-ratio:5/4){#app{flex-direction:row}#pad{height:auto;width:clamp(200px,28vw,340px);border-top:0;border-left:1px solid rgba(255,210,61,.22)}#joy{width:min(80cqw,60cqh)}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="app">
+ <div id="stage">
+  <canvas id="c"></canvas>
+  <div class="hud">
+   <div><div class="sc" id="score">0</div><small id="hi">&nbsp;</small></div>
+   <div class="mid"><div id="lvl">LEVEL 1</div></div>
+   <div class="right"><div id="lives">●●</div></div>
+  </div>
+  <div id="msg"><h1>MAZELIGHT</h1><p>Loading…</p></div>
+  <button id="snd">🔇 TAP FOR SOUND</button>
+ </div>
+ <div id="pad">
+  <div id="joy" aria-label="Joystick: press or swipe toward a direction"><i class="ar u"></i><i class="ar d"></i><i class="ar l"></i><i class="ar r"></i><div id="nub"></div></div>
+  <div id="hint">PRESS OR SWIPE TO TURN</div>
+  <button id="pause">PAUSE</button>
+ </div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import {LineSegments2} from 'three/addons/lines/LineSegments2.js';
+import {LineSegmentsGeometry} from 'three/addons/lines/LineSegmentsGeometry.js';
+import {LineMaterial} from 'three/addons/lines/LineMaterial.js';
+
+const VERSION='1.0';
+const $=id=>document.getElementById(id);
+const stage=$('stage'),canvas=$('c');
+const rnd=(a,b)=>a+Math.random()*(b-a);
+
+/* ---------- the maze ---------- */
+const MAZE=[
+"###################",
+"#o.......#.......o#",
+"#.##.###.#.###.##.#",
+"#.................#",
+"#.##.#.#####.#.##.#",
+"#....#...#...#....#",
+"####.### # ###.####",
+"####.#       #.####",
+"####.# ##-## #.####",
+"    .  #SSS#  .    ",
+"####.# ##### #.####",
+"####.#       #.####",
+"####.# ##### #.####",
+"#........#........#",
+"#.##.###.#.###.##.#",
+"#o.#.....P.....#.o#",
+"##.#.#.#####.#.#.##",
+"#....#...#...#....#",
+"#.######.#.######.#",
+"#.................#",
+"###################"];
+const ROWS=MAZE.length,COLS=MAZE[0].length;
+const ch=(c,r)=>r<0||r>=ROWS?'#':MAZE[r][((c%COLS)+COLS)%COLS];
+const isWall=(c,r)=>{const k=ch(c,r);return k==='#'||k==='-'||k==='S'};
+const wx=c=>c-(COLS-1)/2,wy=r=>(ROWS-1)/2-r;
+const GATE={c:9,r:7},HOUSE_R=9;
+const inTunnel=(c,r)=>r===9&&(c<=4||c>=14);
+
+/* ---------- renderer ---------- */
+const renderer=new THREE.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(42,1,.1,800);
+const composer=new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene,camera));
+const bloom=new UnrealBloomPass(new THREE.Vector2(256,256),.8,.38,.2);
+composer.addPass(bloom);composer.addPass(new OutputPass());
+const lineMats=[];
+function lmat(color,width,opts={}){const m=new LineMaterial({color,linewidth:width,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,...opts});lineMats.push(m);return m}
+const camBase=new THREE.Vector3(),camLook=new THREE.Vector3();
+function resize(){
+ const w=stage.clientWidth,h=stage.clientHeight;
+ renderer.setSize(w,h,false);composer.setSize(w,h);bloom.resolution.set(w/2,h/2);
+ camera.aspect=w/h;camera.updateProjectionMatrix();
+ const pr=renderer.getPixelRatio();for(const m of lineMats)m.resolution.set(w*pr,h*pr);
+ const t=Math.tan(THREE.MathUtils.degToRad(camera.fov/2)),hudPad=34/h*2;  // keep the top row clear of the score
+ const d=Math.max((ROWS+1.2)/2/t/(1-hudPad*.55),(COLS+.8)/2/(t*camera.aspect))*1.02;
+ camBase.set(0,-d*.32,d);camLook.set(0,-.4+hudPad*2,0);
+}
+new ResizeObserver(resize).observe(stage);
+
+function glowTex(){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');
+ const gr=g.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.25,'rgba(255,255,255,.75)');gr.addColorStop(1,'rgba(255,255,255,0)');
+ g.fillStyle=gr;g.fillRect(0,0,128,128);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
+const dotTex=glowTex();
+const glowSprite=(color,size,op=1)=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:dotTex,color,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:op}));s.scale.setScalar(size);return s};
+
+/* ---------- background ---------- */
+{const n=900,p=new Float32Array(n*3);for(let i=0;i<n;i++){p[i*3]=rnd(-90,90);p[i*3+1]=rnd(-70,70);p[i*3+2]=rnd(-120,-30)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));
+ scene.add(new THREE.Points(g,new THREE.PointsMaterial({size:.9,map:dotTex,color:0xbfd0ff,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.7})))}
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(COLS+1.4,ROWS+1.4),new THREE.MeshBasicMaterial({color:0x0a0716}));floor.position.z=-.02;scene.add(floor);
+
+/* ---------- maze walls ---------- */
+const PALETTES=[0x3d8bff,0xff3d9a,0x3dffb0,0xb06bff,0xff8a3d,0x3df2ff];
+let wallTop,wallBase;
+{
+ const top=[],base=[];
+ for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
+  if(!isWall(c,r)||ch(c,r)==='-')continue;
+  const x=wx(c),y=wy(r),h=.5;
+  // an edge wherever this wall block meets open floor (or the gate)
+  const sides=[[0,-1,x-h,y+h,x+h,y+h],[0,1,x-h,y-h,x+h,y-h],[-1,0,x-h,y-h,x-h,y+h],[1,0,x+h,y-h,x+h,y+h]];
+  for(const [dc,dr,x1,y1,x2,y2] of sides){const nc=c+dc,nr=r+dr;if(nr<0||nr>=ROWS||nc<0||nc>=COLS)continue;
+   if(!isWall(nc,nr)||ch(nc,nr)==='-'){top.push(x1,y1,.55,x2,y2,.55);base.push(x1,y1,.02,x2,y2,.02)}}
+ }
+ const g1=new LineSegmentsGeometry();g1.setPositions(top);wallTop=new LineSegments2(g1,lmat(PALETTES[0],2.6));scene.add(wallTop);
+ const g2=new LineSegmentsGeometry();g2.setPositions(base);wallBase=new LineSegments2(g2,lmat(PALETTES[0],1.4,{opacity:.35}));scene.add(wallBase);
+ // dark wall blocks give the maze some depth
+ const blocks=[];for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(ch(c,r)==='#')blocks.push([c,r]);
+ const im=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,.54),new THREE.MeshBasicMaterial({color:0x0d0a24}),blocks.length);
+ const m=new THREE.Matrix4();blocks.forEach(([c,r],i)=>{m.makeTranslation(wx(c),wy(r),.27);im.setMatrixAt(i,m)});scene.add(im);
+ // the sentinel gate
+ const gg=new LineSegmentsGeometry();gg.setPositions([wx(8.5),wy(8),.3,wx(9.5),wy(8),.3]);scene.add(new LineSegments2(gg,lmat(0xff9ad0,3,{opacity:.8})));
+}
+
+/* ---------- sparks and cores ---------- */
+const sparkMesh=new THREE.InstancedMesh(new THREE.SphereGeometry(.085,8,6),new THREE.MeshBasicMaterial({color:new THREE.Color(1.7,1.45,1.0)}),300);
+scene.add(sparkMesh);
+const ZERO=new THREE.Matrix4().makeScale(0,0,0),M4=new THREE.Matrix4();
+let sparks=new Map(),cores=new Map(),left=0;
+const key=(c,r)=>r*COLS+c;
+function resetSparks(){
+ for(const s of cores.values())scene.remove(s.obj);sparks.clear();cores.clear();let i=0;
+ for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const k=ch(c,r);
+  if(k==='.'){M4.makeTranslation(wx(c),wy(r),.3);sparkMesh.setMatrixAt(i,M4);sparks.set(key(c,r),i++)}
+  if(k==='o'){const g=new THREE.Group();g.add(glowSprite(0xffd23d,1.5,.9));const core=new THREE.Mesh(new THREE.IcosahedronGeometry(.2),new THREE.MeshBasicMaterial({color:new THREE.Color(2.4,2,1.2)}));g.add(core);
+   g.position.set(wx(c),wy(r),.35);scene.add(g);cores.set(key(c,r),{obj:g})}}
+ sparkMesh.count=i;sparkMesh.instanceMatrix.needsUpdate=true;left=sparks.size+cores.size;
+}
+
+/* ---------- particles ---------- */
+const PN=2200,pPos=new Float32Array(PN*3),pCol=new Float32Array(PN*3),pVel=new Float32Array(PN*3),pLife=new Float32Array(PN),pMax=new Float32Array(PN),pBase=new Float32Array(PN*3);
+const pGeo=new THREE.BufferGeometry();pGeo.setAttribute('position',new THREE.BufferAttribute(pPos,3));pGeo.setAttribute('color',new THREE.BufferAttribute(pCol,3));
+const parts=new THREE.Points(pGeo,new THREE.PointsMaterial({size:.22,map:dotTex,vertexColors:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));parts.frustumCulled=false;scene.add(parts);let pNext=0;
+function burst(x,y,color,n=30,speed=5,life=.7,z=.4){const c=new THREE.Color(color);
+ for(let k=0;k<n;k++){const i=pNext;pNext=(pNext+1)%PN;const th=Math.random()*Math.PI*2,ph=Math.acos(rnd(-1,1)),s=speed*rnd(.2,1);
+  pPos[i*3]=x;pPos[i*3+1]=y;pPos[i*3+2]=z;pVel[i*3]=Math.sin(ph)*Math.cos(th)*s;pVel[i*3+1]=Math.sin(ph)*Math.sin(th)*s;pVel[i*3+2]=Math.abs(Math.cos(ph))*s*.5;
+  const w=rnd(.5,1.1);pBase[i*3]=c.r*w;pBase[i*3+1]=c.g*w;pBase[i*3+2]=c.b*w;pLife[i]=pMax[i]=life*rnd(.5,1.2)}}
+function updParts(dt){const dr=Math.pow(.1,dt);for(let i=0;i<PN;i++){if(pLife[i]<=0)continue;pLife[i]-=dt;const k=Math.max(0,pLife[i]/pMax[i]);
+ pPos[i*3]+=pVel[i*3]*dt;pPos[i*3+1]+=pVel[i*3+1]*dt;pPos[i*3+2]+=pVel[i*3+2]*dt;pVel[i*3]*=dr;pVel[i*3+1]*=dr;pVel[i*3+2]*=dr;
+ pCol[i*3]=pBase[i*3]*k;pCol[i*3+1]=pBase[i*3+1]*k;pCol[i*3+2]=pBase[i*3+2]*k}
+ pGeo.attributes.position.needsUpdate=true;pGeo.attributes.color.needsUpdate=true}
+
+/* ---------- models ---------- */
+const hero=(()=>{const g=new THREE.Group();
+ g.add(glowSprite(0x5ff4ff,2.3,.6));
+ const core=new THREE.Mesh(new THREE.SphereGeometry(.3,20,14),new THREE.MeshBasicMaterial({color:new THREE.Color(1.5,2.5,2.7)}));g.add(core);
+ const ring=new LineSegments2(new LineSegmentsGeometry().fromEdgesGeometry(new THREE.EdgesGeometry(new THREE.TorusGeometry(.42,.03,3,24))),lmat(0xbff8ff,2));g.add(ring);
+ // a little pointer that shows which way you are heading
+ const ptr=new LineSegments2((()=>{const p=new LineSegmentsGeometry();p.setPositions([.5,.17,0,.72,0,0,.72,0,0,.5,-.17,0]);return p})(),lmat(0xffffff,2.6));g.add(ptr);
+ scene.add(g);g.userData={ring,ptr};return g})();
+const SENT=[
+ {name:'Hunter',color:0xff3d5a,home:{c:9,r:7},corner:{c:COLS-2,r:-2},rel:0,geo:new THREE.OctahedronGeometry(.42)},
+ {name:'Ambusher',color:0xb36bff,home:{c:9,r:9},corner:{c:1,r:-2},rel:1.5,geo:new THREE.TetrahedronGeometry(.5)},
+ {name:'Flanker',color:0x7cff6b,home:{c:8,r:9},corner:{c:COLS-1,r:ROWS},rel:5,geo:new THREE.BoxGeometry(.55,.55,.55)},
+ {name:'Drifter',color:0xffa23d,home:{c:10,r:9},corner:{c:0,r:ROWS},rel:9,geo:new THREE.DodecahedronGeometry(.42)},
+];
+const fearMat=lmat(0x4d6bff,2.4),fearFlash=lmat(0xffffff,2.4);
+for(const s of SENT){s.mat=lmat(s.color,2.4);s.lg=new LineSegmentsGeometry().fromEdgesGeometry(new THREE.EdgesGeometry(s.geo));
+ const g=new THREE.Group();const body=new THREE.Group();body.add(new LineSegments2(s.lg,s.mat));g.add(body);
+ const glow=glowSprite(s.color,1.9,.32);g.add(glow);
+ const e1=glowSprite(0xffffff,.32,1),e2=glowSprite(0xffffff,.32,1);g.add(e1,e2);
+ scene.add(g);s.obj=g;s.body=body;s.glow=glow;s.eyes=[e1,e2];s.line=body.children[0]}
+const prism=(()=>{const g=new THREE.Group();g.add(new LineSegments2(new LineSegmentsGeometry().fromEdgesGeometry(new THREE.EdgesGeometry(new THREE.OctahedronGeometry(.38).scale(.8,1.2,.8))),lmat(0xffffff,2.4)));
+ g.add(glowSprite(0xff9ad0,1.8,.6));g.position.set(wx(9),wy(11),.45);g.visible=false;scene.add(g);return g})();
+
+/* ---------- sound ---------- */
+let ac=null,master=null,sfxG=null,musG=null,noiseBuf=null,keep=null,muted=false,soundSince=0;
+function silentWav(){const n=4410,buf=new ArrayBuffer(44+n*2),v=new DataView(buf),w=(o,t)=>[...t].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+ w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+ v.setUint32(24,44100,true);v.setUint32(28,88200,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+ return URL.createObjectURL(new Blob([buf],{type:'audio/wav'}))}
+function audio(){
+ try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+ try{if(!keep){keep=new Audio(silentWav());keep.loop=true;keep.setAttribute('playsinline','')}if(keep.paused){const p=keep.play();if(p&&p.catch)p.catch(()=>{})}}catch(e){}
+ try{if(!ac){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;ac=new AC();
+   master=ac.createGain();master.gain.value=muted?0:.8;const comp=ac.createDynamicsCompressor();master.connect(comp).connect(ac.destination);
+   sfxG=ac.createGain();sfxG.gain.value=.6;sfxG.connect(master);musG=ac.createGain();musG.gain.value=.26;musG.connect(master);
+   noiseBuf=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+   ac.onstatechange=sndLabel;nextNote=ac.currentTime+.1;setInterval(schedule,25)}
+  if(ac.state!=='running'){const p=ac.resume();if(p&&p.then)p.then(sndLabel,()=>{})}
+  const src=ac.createBufferSource();src.buffer=ac.createBuffer(1,1,22050);src.connect(ac.destination);src.start(0);
+ }catch(e){}
+ sndLabel();
+}
+['touchstart','touchend','click','keydown','mousedown','pointerup'].forEach(t=>addEventListener(t,audio,{capture:true}));
+function sndLabel(){const b=$('snd');if(!ac||ac.state!=='running'){b.textContent='🔇 TAP FOR SOUND';b.classList.add('need');return}
+ if(!soundSince)soundSince=performance.now();b.classList.remove('need');b.textContent=muted?'🔇 SOUND OFF':'🔊 SOUND ON'}
+$('snd').addEventListener('click',e=>{e.stopPropagation();audio();if(soundSince&&performance.now()-soundSince>800){muted=!muted;if(master)master.gain.value=muted?0:.8;sndLabel()}});
+$('snd').addEventListener('pointerdown',e=>e.stopPropagation());
+function osc(type,f0,f1,dur,vol,t0=0,dest=sfxG){if(!ac)return;const t=ac.currentTime+t0,o=ac.createOscillator(),g=ac.createGain();o.type=type;
+ o.frequency.setValueAtTime(f0,t);if(f1)o.frequency.exponentialRampToValueAtTime(f1,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+ o.connect(g).connect(dest);o.start(t);o.stop(t+dur+.02)}
+function noise(dur,vol,f0,f1,t0=0,dest=sfxG){if(!ac)return;const t=ac.currentTime+t0,s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noiseBuf;
+ f.type='lowpass';f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+ s.connect(f).connect(g).connect(dest);s.start(t);s.stop(t+dur+.02)}
+let sparkN=0;
+const sfx={
+ spark:()=>{const f=[1568,1760,2093,1760][sparkN++%4];osc('sine',f,null,.06,.07);osc('triangle',f*2,null,.03,.02)},
+ core:()=>{osc('sawtooth',200,1600,.5,.12);noise(.5,.3,600,6000)},
+ eat:(n)=>{const b=[523,659,784,1047][Math.min(n,3)];[1,1.25,1.5,2].forEach((m,i)=>osc('square',b*m,null,.07,.08,i*.05));noise(.3,.3,7000,500)},
+ die:()=>{osc('sawtooth',900,60,1.4,.22);osc('square',450,30,1.4,.08);noise(1.4,.5,4000,80,.2)},
+ prism:()=>[880,1175,1568,2093].forEach((f,i)=>osc('triangle',f,null,.12,.1,i*.06)),
+ life:()=>[784,988,1175,1568,1976].forEach((f,i)=>osc('square',f,null,.1,.06,i*.08)),
+ ready:()=>{const seq=[[523,0],[659,.15],[784,.3],[1047,.45],[784,.75],[1047,.9],[1319,1.05]];for(const [f,t] of seq){osc('square',f,null,.16,.07,t);osc('sine',f/2,null,.2,.12,t)}},
+ clear:()=>[523,659,784,1047,1319,1568].forEach((f,i)=>osc('sawtooth',f,f*1.01,.2,.08,i*.08)),
+};
+// background groove: a bass line and hats; it switches to a tense pulse while sentinels are scared
+let step=0,nextNote=0;
+function schedule(){if(!ac)return;const fear=G.fear>0,spb=60/(fear?150:118)/4;
+ while(nextNote<ac.currentTime+.12){const s=step%16,t0=nextNote-ac.currentTime,bar=Math.floor(step/16)%4;
+  if(G.state==='play'){
+   if(fear){if(s%2===0)osc('square',[110,104,98,104][(s/2)%4],null,spb*.8,.16,t0,musG);if(s%4===2)noise(.05,.2,9000,6000,t0,musG)}
+   else{const root=[55,55,49,52][bar];if(s%4===0)osc('sine',140,40,.2,.7,t0,musG);
+    if([0,3,6,8,11,14].includes(s))osc('sawtooth',root*(s===6||s===14?1.5:1),null,spb*.9,.22,t0,musG);
+    if(s%2===1)noise(.04,.16,9000,6000,t0,musG)}}
+  step++;nextNote+=spb}}
+
+/* ---------- game ---------- */
+const DIRS={u:[0,-1],d:[0,1],l:[-1,0],r:[1,0]};
+const G={state:'title',score:0,hi:0,level:1,lives:3,eaten:0,fear:0,fearChain:0,mode:'scatter',modeT:0,modeI:0,stateT:0,paused:false,prismT:0,extra:false,time:0,shake:0};
+try{G.hi=+localStorage.getItem('mazelight-hi')||0}catch(e){}
+const P={x:9,y:15,dir:null,next:null,face:[1,0]};
+const MODES=[7,20,7,20,5,20,5,Infinity];
+const msg=$('msg');
+function show(h,card){msg.innerHTML=h;msg.style.display=h?'flex':'none';msg.classList.toggle('card',!!card)}
+function hud(){$('score').textContent=G.score.toLocaleString();$('hi').textContent=G.hi?'HI '+Math.max(G.hi,G.score).toLocaleString():' ';
+ $('lvl').textContent='LEVEL '+G.level;$('lives').textContent='●'.repeat(Math.max(0,G.lives-1))}
+function addScore(n){const before=G.score;G.score+=n;if(!G.extra&&before<10000&&G.score>=10000){G.extra=true;G.lives++;sfx.life()}hud()}
+function title(){G.state='title';show(`<h1>MAZELIGHT</h1><p>Steer your cyan light through the maze and collect every spark.<br>Four sentinels hunt you. Grab a gold <span class="k">overcharge core</span> and they turn blue: chase them down for big points.</p><p class="k">Press the joystick or swipe to start${G.hi?`<br>High score ${G.hi.toLocaleString()}`:''}</p><p class="v">v${VERSION}</p>`,true);resetActors();}
+const lvlSpeed=()=>1+.05*Math.min(G.level-1,6);
+function resetActors(){
+ Object.assign(P,{x:9,y:15,dir:null,next:null,face:[1,0]});
+ for(const s of SENT){s.x=s.home.c;s.y=s.home.r;s.dir=s.home.r===7?[-1,0]:[0,-1];s.state=s.home.r===7?'active':'house';s.scared=false;s.relT=s.rel*Math.max(.35,1-.15*(G.level-1));s.rev=false;s.obj.visible=true}
+ G.fear=0;G.mode='scatter';G.modeI=0;G.modeT=MODES[0];prism.visible=false;G.prismT=0;
+}
+function startGame(){Object.assign(G,{score:0,level:1,lives:3,extra:false});startLevel(true)}
+function startLevel(first){
+ resetSparks();G.eaten=0;
+ const col=PALETTES[(G.level-1)%PALETTES.length];wallTop.material.color.set(col);wallBase.material.color.set(col);
+ resetActors();ready(first);hud()}
+function ready(long){G.state='ready';G.stateT=long?2.6:1.8;if(long)sfx.ready();show(`<h2>${long?'LEVEL '+G.level:'READY'}</h2>${long?'<p class="k">Get ready</p>':''}`)}
+function gameOver(){G.state='over';G.stateT=0;const best=G.score>G.hi;if(best){G.hi=G.score;try{localStorage.setItem('mazelight-hi',G.hi)}catch(e){}}
+ show(`<h2>GAME OVER</h2><p>Score <span class="k">${G.score.toLocaleString()}</span> · reached level ${G.level}${best?'<br><span class="k">New high score!</span>':`<br>High score ${G.hi.toLocaleString()}`}</p><p>Press the joystick to play again</p>`,true);hud()}
+function togglePause(){if(!['play','ready'].includes(G.state))return;G.paused=!G.paused;show(G.paused?'<h2>PAUSED</h2><p>Tap PAUSE to carry on</p>':(G.state==='ready'?'<h2>READY</h2>':''))}
+
+function open(c,r){return !isWall(c,r)}
+function atCenter(e){return Math.abs(e.x-Math.round(e.x))<1e-4&&Math.abs(e.y-Math.round(e.y))<1e-4}
+function wrap(e){if(e.x<-.999)e.x+=COLS;else if(e.x>COLS-.001)e.x-=COLS}
+// move an actor along the grid; choose() picks a direction whenever it reaches the centre of a tile
+function move(e,dist,choose){
+ for(let g=0;g<6&&dist>1e-6;g++){
+  if(atCenter(e)){e.x=Math.round(e.x);e.y=Math.round(e.y);wrap(e);const d=choose(e);if(!d){e.dir=null;return}e.dir=d}
+  if(!e.dir)return;
+  const tx=atCenter(e)?e.x+e.dir[0]:(e.dir[0]>0?Math.ceil(e.x):e.dir[0]<0?Math.floor(e.x):e.x);
+  const ty=atCenter(e)?e.y+e.dir[1]:(e.dir[1]>0?Math.ceil(e.y):e.dir[1]<0?Math.floor(e.y):e.y);
+  const d=Math.abs(tx-e.x)+Math.abs(ty-e.y),s=Math.min(d,dist);e.x+=e.dir[0]*s;e.y+=e.dir[1]*s;dist-=s;
+  if(s===d){e.x=tx;e.y=ty;wrap(e)}
+ }
+}
+function heroChoose(e){
+ if(e.next&&open(e.x+e.next[0],e.y+e.next[1])){e.face=e.next;return e.next}
+ if(e.dir&&open(e.x+e.dir[0],e.y+e.dir[1]))return e.dir;
+ return null}
+function setTurn(name){
+ if(G.paused)return;
+ if(G.state==='title'||(G.state==='over'&&G.stateT>1)){startGame();return}
+ const d=DIRS[name];P.next=d;
+ // reverse straight away, even between tiles
+ if(P.dir&&d[0]===-P.dir[0]&&d[1]===-P.dir[1]){P.dir=d;P.face=d}
+ if(!P.dir&&G.state==='play'&&!atCenter(P))P.dir=d;
+}
+function targetOf(s){
+ const pc=Math.round(P.x),pr=Math.round(P.y),f=P.dir||P.face;
+ if(s.state==='eyes')return GATE;
+ if(G.mode==='scatter')return s.corner;
+ if(s.name==='Hunter')return {c:pc,r:pr};
+ if(s.name==='Ambusher')return {c:pc+f[0]*4,r:pr+f[1]*4};
+ if(s.name==='Flanker')return {c:pc+f[1]*4-f[0]*2,r:pr-f[0]*4-f[1]*2};   // cuts in from the side
+ const d=Math.hypot(s.x-P.x,s.y-P.y);return d>7?{c:pc,r:pr}:s.corner;          // Drifter loses its nerve up close
+}
+function sentChoose(s){
+ if(s.rev){s.rev=false;return [-s.dir[0],-s.dir[1]]}
+ const opts=[];for(const k of ['u','l','d','r']){const d=DIRS[k];if(s.dir&&d[0]===-s.dir[0]&&d[1]===-s.dir[1])continue;if(open(s.x+d[0],s.y+d[1]))opts.push(d)}
+ if(!opts.length)return [-s.dir[0],-s.dir[1]];
+ if(s.scared&&s.state==='active')return opts[Math.random()*opts.length|0];
+ const t=targetOf(s);let best=opts[0],bd=1e9;for(const d of opts){const dd=Math.hypot(s.x+d[0]-t.c,s.y+d[1]-t.r);if(dd<bd-1e-6){bd=dd;best=d}}return best}
+
+function update(dt){
+ G.time+=dt;
+ if(G.paused)return;
+ if(G.state==='ready'){G.stateT-=dt;if(G.stateT<=0){G.state='play';show('')}}
+ else if(G.state==='dying'){G.stateT-=dt;if(G.stateT<=0){if(G.lives<=0)gameOver();else{resetActors();ready(false)}}}
+ else if(G.state==='cleared'){G.stateT-=dt;const on=Math.floor(G.stateT*6)%2;wallTop.material.color.set(on?0xffffff:PALETTES[(G.level-1)%PALETTES.length]);
+  if(G.stateT<=0){G.level++;startLevel(true)}}
+ else if(G.state==='over'||G.state==='title')G.stateT+=dt;
+ if(G.state!=='play')return;
+ const sp=lvlSpeed();
+ // hero
+ move(P,7.4*sp*dt,heroChoose);
+ const k=key(Math.round(P.x),Math.round(P.y));
+ if(Math.abs(P.x-Math.round(P.x))+Math.abs(P.y-Math.round(P.y))<.4){
+  if(sparks.has(k)){sparkMesh.setMatrixAt(sparks.get(k),ZERO);sparkMesh.instanceMatrix.needsUpdate=true;sparks.delete(k);left--;G.eaten++;addScore(10);sfx.spark();
+   if(G.eaten===60||G.eaten===120){prism.visible=true;G.prismT=9.5}}
+  if(cores.has(k)){const c=cores.get(k);burst(c.obj.position.x,c.obj.position.y,0xffd23d,50,6,.9);scene.remove(c.obj);cores.delete(k);left--;addScore(50);sfx.core();
+   G.fear=Math.max(2,7-G.level*.6);G.fearChain=0;for(const s of SENT)if(s.state==='active'){s.scared=true;s.rev=true}}}
+ if(prism.visible){G.prismT-=dt;if(G.prismT<=0)prism.visible=false;
+  else if(Math.abs(P.x-9)<.5&&Math.abs(P.y-11)<.5){prism.visible=false;const pts=100*Math.min(G.level,8)+100;addScore(pts);sfx.prism();burst(wx(9),wy(11),0xff9ad0,60,6);
+   show(`<h2>+${pts}</h2>`);setTimeout(()=>{if(G.state==='play'&&!G.paused)show('')},800)}}
+ // modes
+ if(G.fear>0){G.fear-=dt;if(G.fear<=0){G.fear=0;for(const s of SENT)s.scared=false}}
+ else{G.modeT-=dt;if(G.modeT<=0){G.modeI=Math.min(G.modeI+1,MODES.length-1);G.modeT=MODES[G.modeI];G.mode=G.modeI%2?'chase':'scatter';for(const s of SENT)if(s.state==='active')s.rev=true}}
+ // sentinels
+ for(const s of SENT){
+  if(s.state==='house'){s.relT-=dt;s.y=HOUSE_R+Math.sin(G.time*5+s.home.c)*.18;if(s.relT<=0){s.state='leave';s.y=HOUSE_R}continue}
+  if(s.state==='leave'){const v=3.5*dt;if(Math.abs(s.x-9)>.01)s.x+=Math.sign(9-s.x)*Math.min(v,Math.abs(9-s.x));else{s.x=9;s.y-=v;if(s.y<=7){s.y=7;s.state='active';s.dir=Math.random()<.5?[-1,0]:[1,0];s.rev=false}}continue}
+  if(s.state==='enter'){s.y+=6*dt;if(s.y>=HOUSE_R){s.y=HOUSE_R;s.state='leave';s.scared=false}continue}
+  let v=7*sp;if(s.state==='eyes')v=15;else if(s.scared)v*=.55;else if(inTunnel(Math.round(s.x),Math.round(s.y)))v*=.5;
+  move(s,v*dt,sentChoose);
+  if(s.state==='eyes'&&atCenter(s)&&Math.round(s.x)===GATE.c&&Math.round(s.y)===GATE.r){s.state='enter';s.x=9}
+  if(s.state==='active'&&Math.hypot(s.x-P.x,s.y-P.y)<.62){
+   if(s.scared){s.scared=false;s.state='eyes';const pts=200*2**G.fearChain;addScore(pts);sfx.eat(G.fearChain);G.fearChain++;
+    burst(wx(s.x),wy(s.y),s.color,50,7,.9);burst(wx(s.x),wy(s.y),0x4d6bff,30,5,.7);G.shake=.35;
+    show(`<h2>+${pts}</h2>`);setTimeout(()=>{if(G.state==='play'&&!G.paused)show('')},600)}
+   else{die();return}}
+ }
+ if(left<=0){G.state='cleared';G.stateT=2;sfx.clear();show('<h2>MAZE CLEARED</h2>');for(const s of SENT)s.obj.visible=false;prism.visible=false}
+}
+function die(){G.state='dying';G.stateT=2;G.lives--;sfx.die();G.shake=.9;
+ burst(wx(P.x),wy(P.y),0x5ff4ff,140,9,1.4);burst(wx(P.x),wy(P.y),0xffffff,60,6,1);for(const s of SENT)s.obj.visible=false;prism.visible=false;hud()}
+
+/* ---------- draw ---------- */
+let trailT=0;
+function draw(dt){
+ // hero
+ const hx=wx(P.x),hy=wy(P.y);hero.position.set(hx,hy,.4);
+ hero.visible=G.state!=='dying'&&G.state!=='over'&&!(G.state==='cleared'&&G.stateT<.6);
+ const f=P.dir||P.face;hero.userData.ptr.rotation.z=Math.atan2(-f[1],f[0]);
+ hero.userData.ring.rotation.x=G.time*2.2;hero.userData.ring.rotation.y=G.time*1.3;
+ hero.children[1].scale.setScalar(1+.08*Math.sin(G.time*10));
+ trailT-=dt;if(G.state==='play'&&P.dir&&trailT<=0){trailT=.03;burst(hx,hy,0x5ff4ff,1,.6,.45,.35)}
+ // sentinels
+ const flash=G.fear>0&&G.fear<2&&Math.floor(G.time*6)%2===0;
+ for(const s of SENT){if(!s.obj.visible)continue;
+  s.obj.position.set(wx(s.x),wy(s.y),.42);
+  const eyes=s.state==='eyes'||s.state==='enter';
+  s.body.visible=!eyes;s.glow.visible=!eyes;
+  s.line.material=s.scared?(flash?fearFlash:fearMat):s.mat;s.glow.material.color.set(s.scared?(flash?0xffffff:0x4d6bff):s.color);
+  s.body.rotation.y+=dt*(s.scared?6:1.6);s.body.rotation.x=Math.sin(G.time*2+s.home.c)*.5;
+  const d=s.dir||[0,1],ex=d[0]*.13,ey=-d[1]*.13;
+  s.eyes[0].position.set(-.13+ex,.08+ey,.32);s.eyes[1].position.set(.13+ex,.08+ey,.32);
+  for(const e of s.eyes)e.material.color.set(s.scared?0xffd0d0:0xffffff)}
+ // cores and the bonus prism
+ for(const c of cores.values()){const k=1+.25*Math.sin(G.time*7);c.obj.scale.setScalar(k);c.obj.children[1].rotation.y+=dt*2}
+ if(prism.visible){prism.rotation.y+=dt*2.5;prism.position.z=.45+Math.sin(G.time*3)*.08}
+ // camera
+ G.shake=Math.max(0,G.shake-dt*1.6);const sh=G.shake*G.shake*.4;
+ camera.position.set(camBase.x+hx*.03+rnd(-sh,sh),camBase.y+hy*.02+rnd(-sh,sh),camBase.z);camera.lookAt(camLook.x+hx*.02,camLook.y+hy*.01,camLook.z);
+ updParts(dt);
+}
+
+/* ---------- controls ---------- */
+const joy=$('joy'),arrows={u:joy.querySelector('.u'),d:joy.querySelector('.d'),l:joy.querySelector('.l'),r:joy.querySelector('.r')},nub=$('nub');
+function lightArrow(n){for(const k in arrows)arrows[k].classList.toggle('on',k===n)}
+const fromVec=(dx,dy)=>Math.abs(dx)>Math.abs(dy)?(dx>0?'r':'l'):(dy>0?'d':'u');
+let jp=null;
+function joyAt(e){const r=joy.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),dist=Math.hypot(dx,dy);
+ const lim=r.width*.32,k=Math.min(1,lim/Math.max(dist,1));nub.style.transform=`translate(calc(-50% + ${dx*k}px),calc(-50% + ${dy*k}px))`;
+ if(dist>r.width*.1){const n=fromVec(dx,dy);lightArrow(n);return n}return null}
+$('pad').addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;e.preventDefault();audio();try{$('pad').setPointerCapture(e.pointerId)}catch(_){}
+ jp=e.pointerId;const n=joyAt(e);if(n)setTurn(n);else if(G.state==='title'||(G.state==='over'&&G.stateT>1))startGame()});
+$('pad').addEventListener('pointermove',e=>{if(e.pointerId!==jp)return;const n=joyAt(e);if(n&&(!P.next||DIRS[n]!==P.next))setTurn(n)});
+const joyUp=e=>{if(e.pointerId!==jp)return;jp=null;nub.style.transform='translate(-50%,-50%)';lightArrow(null)};
+$('pad').addEventListener('pointerup',joyUp);$('pad').addEventListener('pointercancel',joyUp);
+// swipe on the maze itself
+let sw=null;
+stage.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;e.preventDefault();sw={id:e.pointerId,x:e.clientX,y:e.clientY};try{stage.setPointerCapture(e.pointerId)}catch(_){}});
+stage.addEventListener('pointermove',e=>{if(!sw||e.pointerId!==sw.id)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y;if(Math.hypot(dx,dy)>18){setTurn(fromVec(dx,dy));sw.x=e.clientX;sw.y=e.clientY}});
+stage.addEventListener('pointerup',e=>{if(sw&&e.pointerId===sw.id){if(G.state==='title'||(G.state==='over'&&G.stateT>1))startGame();sw=null}});
+$('pause').addEventListener('click',e=>{e.stopPropagation();togglePause()});
+const KEYS={ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d',ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r'};
+addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;
+ if(KEYS[e.code]){e.preventDefault();setTurn(KEYS[e.code]);return}
+ if(e.code==='Space'||e.code==='Enter'){e.preventDefault();if(G.state==='title'||(G.state==='over'&&G.stateT>1))startGame();return}
+ if((e.code==='KeyP'||e.code==='Escape')&&!e.repeat)togglePause();
+ if(e.code==='KeyM'&&!e.repeat)$('snd').click()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&['play','ready'].includes(G.state)&&!G.paused)togglePause()});
+
+/* ---------- loop ---------- */
+let last=performance.now();
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+ // update in small steps so fast actors never skip a tile
+ let r=dt;while(r>0){const s=Math.min(r,1/120);update(s);r-=s}
+ draw(dt);composer.render();requestAnimationFrame(loop)}
+resize();resetSparks();title();hud();
+window.__ml={G,P,SENT,setTurn,startGame,sparks,cores,maze:MAZE};
+requestAnimationFrame(loop);
+</script>
+<script>if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;let done=false;
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done){done=true;location.reload()}});
+ addEventListener('load',()=>navigator.serviceWorker.register('../sw.js',{scope:'../',updateViaCache:'none'}).then(r=>{r.update();
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update()})}).catch(()=>{}))}</script>
+</body>
+</html>
